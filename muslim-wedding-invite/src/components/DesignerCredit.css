@@ -1,0 +1,69 @@
+.designer-credit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 26px;
+}
+
+.designer-credit::before {
+  width: 72px;
+  height: 1px;
+  margin-bottom: 18px;
+  background: linear-gradient(90deg, transparent, rgba(198, 161, 91, 0.6), transparent);
+  content: "";
+}
+
+.designer-credit-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  color: rgba(244, 237, 221, 0.72);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 0.4s ease;
+}
+
+/* The logo file already has its own near-black background; the frame matches it. */
+.designer-credit-logo {
+  display: block;
+  box-sizing: content-box;
+  width: 99px;
+  height: auto;
+  padding: 3px 8px 3px 5px;
+  border: 1px solid rgba(198, 161, 91, 0.24);
+  border-radius: 9px;
+  background: #060807;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.designer-credit-heart {
+  display: inline-block;
+  margin: 0 2px;
+  color: var(--gold);
+  vertical-align: -1px;
+}
+
+.designer-credit-name {
+  color: var(--gold-light);
+}
+
+.designer-credit-tagline {
+  margin-top: 5px;
+  color: rgba(244, 237, 221, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+}
+
+@media (hover: hover) {
+  .designer-credit-link:hover {
+    color: var(--ivory);
+  }
+
+  .designer-credit-link:hover .designer-credit-logo {
+    border-color: rgba(228, 201, 135, 0.55);
+    box-shadow: 0 0 18px rgba(198, 161, 91, 0.2);
+  }
+}

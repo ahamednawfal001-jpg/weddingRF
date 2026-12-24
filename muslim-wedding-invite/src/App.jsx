@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { wedding } from './weddingData'
 import OpeningInvitation from './components/OpeningInvitation/OpeningInvitation'
+import DesignerCredit from './components/DesignerCredit'
 import './App.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -279,6 +280,7 @@ function App() {
                 </span>
                 <span className="footer-date">{wedding.date.label} · {wedding.date.year}</span>
                 <span className="footer-copyright">MADE WITH LOVE & GRATITUDE</span>
+                <DesignerCredit />
               </motion.footer>
             </main>
           </motion.div>
