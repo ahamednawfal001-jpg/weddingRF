@@ -1,0 +1,595 @@
+/* Every size is a fraction of --w (the card width), so the whole card scales as one object. */
+.oi {
+  --emerald: #073d32;
+  --gold: #d4af62;
+  --screen: 100vh;
+  --w: min(76vw, 400px, calc((var(--screen) - 180px) / 1.44));
+  --h: calc(var(--w) * 1.44);
+  position: relative;
+  isolation: isolate;
+  /* 100vw, so the scrollbar that appears once the site is below can't nudge the card sideways */
+  width: 100vw;
+  height: var(--screen);
+  min-height: 430px;
+  overflow: hidden;
+  color: #f3e3b6;
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 44%, rgba(17, 72, 60, 0.6), transparent 72%),
+    radial-gradient(circle at 92% 4%, rgba(122, 84, 36, 0.3), transparent 38%),
+    linear-gradient(160deg, #06100f, #040a0d 55%, #07120f);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@supports (height: 100svh) {
+  .oi {
+    --screen: 100svh;
+  }
+}
+
+/* Until the site is below it, carry the background past the edge of the section */
+.oi:not(.is-complete) {
+  box-shadow: 0 30vh 0 30vh #07120f;
+}
+
+.oi i {
+  display: block;
+}
+
+.oi p {
+  margin: 0;
+}
+
+.oi-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 3D scene ---------- */
+
+.oi-drift {
+  position: absolute;
+  inset: 0;
+}
+
+.oi-scene {
+  position: absolute;
+  inset: 0 0 92px;
+  display: grid;
+  place-items: center;
+  perspective: calc(var(--w) * 3.4);
+  perspective-origin: 50% 45%;
+}
+
+.oi-stage {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.oi-doors {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.oi-ground {
+  position: absolute;
+  inset: 3% -3% -6%;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 60px 34px rgba(0, 0, 0, 0.55);
+  transform: translateZ(-2px);
+}
+
+.oi-card,
+.oi-face {
+  background-color: var(--emerald);
+  background-image:
+    linear-gradient(128deg, rgba(255, 240, 200, 0.07), transparent 42%, rgba(0, 0, 0, 0.36)),
+    url("./assets/paper.webp");
+  background-size: auto, 200px 200px;
+  background-blend-mode: normal, soft-light;
+}
+
+/* will-change keeps these as ready-made layers, so zooming doesn't repaint them */
+.oi-card {
+  position: absolute;
+  will-change: transform;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 98, 0.16), inset 0 0 calc(var(--w) * 0.2) rgba(0, 14, 10, 0.75);
+}
+
+.oi-door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.oi-door-left {
+  left: 0;
+  transform-origin: 0 50%;
+}
+
+.oi-door-right {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+
+.oi-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.oi-front {
+  transform: translateZ(2px);
+}
+
+.oi-back {
+  transform: rotateY(180deg);
+}
+
+.oi-door-left .oi-front {
+  border-radius: 3px 0 0 3px;
+  box-shadow: inset 1px 1px 0 rgba(255, 238, 190, 0.18), inset -1px 0 0 rgba(0, 8, 6, 0.85), inset -7px 0 9px -7px rgba(0, 0, 0, 0.7);
+}
+
+.oi-door-right .oi-front {
+  border-radius: 0 3px 3px 0;
+  box-shadow: inset -1px 1px 0 rgba(255, 238, 190, 0.1), inset 1px 0 0 rgba(190, 225, 205, 0.16), inset 7px 0 9px -7px rgba(0, 0, 0, 0.45);
+}
+
+.oi-shade {
+  position: absolute;
+  inset: 0;
+  background: #010c09;
+  pointer-events: none;
+}
+
+/* ---------- ornament: drawn for the left door, mirrored for the right ---------- */
+
+.oi-ornament {
+  position: absolute;
+  inset: 0;
+}
+
+.oi-door-right .oi-front .oi-ornament,
+.oi-door-left .oi-back .oi-ornament {
+  transform: scaleX(-1);
+}
+
+.oi-corner {
+  position: absolute;
+  width: calc(var(--w) * 0.36);
+  aspect-ratio: 1;
+  background: url("./assets/corner.svg") 0 0 / 100% 100% no-repeat;
+}
+
+.oi-front .oi-corner-top,
+.oi-back .oi-corner-top {
+  top: calc(var(--w) * 0.045);
+  left: calc(var(--w) * 0.045);
+}
+
+.oi-front .oi-corner-bottom,
+.oi-back .oi-corner-bottom {
+  bottom: calc(var(--w) * 0.045);
+  left: calc(var(--w) * 0.045);
+  transform: scaleY(-1);
+}
+
+/* Twin embossed lines that run around the whole cover */
+.oi-rule {
+  position: absolute;
+  inset: calc(var(--w) * 0.022) 0 calc(var(--w) * 0.022) calc(var(--w) * 0.022);
+  border: 1.5px solid #cda658;
+  border-right: 0;
+  box-shadow: -1px -1px 0 rgba(255, 240, 190, 0.35), 1px 2px 1px rgba(0, 10, 8, 0.6);
+}
+
+.oi-rule::after {
+  position: absolute;
+  inset: calc(var(--w) * 0.012) 0 calc(var(--w) * 0.012) calc(var(--w) * 0.012);
+  border: 1px solid rgba(212, 175, 98, 0.65);
+  border-right: 0;
+  content: "";
+}
+
+.oi-lattice {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--w) * 0.034);
+  width: calc(var(--w) * 0.315);
+  aspect-ratio: 250 / 460;
+  background: url("./assets/lattice.svg") 0 0 / 100% 100% no-repeat;
+  transform: translateY(-50%);
+}
+
+.oi-medallion {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--w) * 0.012);
+  width: calc(var(--w) * 0.4);
+  aspect-ratio: 720 / 1400;
+  background: url("./assets/medallion.svg") 0 0 / 100% 100% no-repeat;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.oi-back .oi-corner {
+  width: calc(var(--w) * 0.27);
+}
+
+/* ---------- wax seal ---------- */
+
+.oi .oi-seal {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--w) * 0.29);
+  max-width: none;
+  height: calc(var(--w) * 0.29);
+  margin-top: calc(var(--w) * -0.145);
+  filter: drop-shadow(0 calc(var(--w) * 0.012) calc(var(--w) * 0.014) rgba(0, 8, 6, 0.75));
+}
+
+.oi-door-left .oi-seal {
+  right: calc(var(--w) * -0.145);
+}
+
+.oi-door-right .oi-seal {
+  left: calc(var(--w) * -0.145);
+}
+
+.oi .oi-seal-whole {
+  left: calc(50% - var(--w) * 0.145);
+  transform: translateZ(3px);
+}
+
+.oi-seal-glow,
+.oi-seam {
+  position: absolute;
+  pointer-events: none; /* no blend modes here: they would flatten the 3D stage */
+}
+
+.oi-seal-glow {
+  top: calc(50% - var(--w) * 0.45);
+  left: calc(50% - var(--w) * 0.45);
+  width: calc(var(--w) * 0.9);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 178, 0.85), rgba(240, 190, 96, 0.42) 24%, rgba(212, 160, 70, 0.12) 48%, transparent 68%);
+}
+
+.oi-seam {
+  top: 26%;
+  bottom: 26%;
+  left: calc(50% - var(--w) * 0.05);
+  width: calc(var(--w) * 0.1);
+  background:
+    radial-gradient(ellipse 5% 50% at 50% 50%, #fffbe6, transparent),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 205, 110, 0.6), transparent);
+}
+
+/* ---------- inner invitation ---------- */
+
+.oi-frame {
+  position: absolute;
+  inset: calc(var(--w) * 0.032);
+  border: 1px solid rgba(212, 175, 98, 0.5);
+}
+
+.oi-card .oi-corner {
+  width: calc(var(--w) * 0.31);
+}
+
+.oi-corner-tl,
+.oi-corner-tr {
+  top: calc(var(--w) * 0.05);
+}
+
+.oi-corner-bl,
+.oi-corner-br {
+  bottom: calc(var(--w) * 0.05);
+}
+
+.oi-corner-tl,
+.oi-corner-bl {
+  left: calc(var(--w) * 0.05);
+}
+
+.oi-corner-tr,
+.oi-corner-br {
+  right: calc(var(--w) * 0.05);
+}
+
+.oi-corner-tr {
+  transform: scaleX(-1);
+}
+
+.oi-corner-bl {
+  transform: scaleY(-1);
+}
+
+.oi-corner-br {
+  transform: scale(-1);
+}
+
+.oi-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--w) * 1.7);
+  aspect-ratio: 1;
+  margin: calc(var(--w) * -0.85);
+  background:
+    radial-gradient(circle, rgba(226, 158, 62, 0.3), rgba(200, 138, 52, 0.12) 34%, transparent 56%),
+    repeating-conic-gradient(from 8deg, rgba(240, 178, 84, 0.2) 0deg 3deg, transparent 9deg 17deg, rgba(240, 178, 84, 0.13) 22deg 24deg, transparent 31deg 40deg);
+  -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 58%);
+  mask-image: radial-gradient(circle, #000 8%, transparent 58%);
+  pointer-events: none;
+}
+
+.oi-words {
+  position: absolute;
+  inset: calc(var(--w) * 0.05) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif, Georgia, serif);
+  text-align: center;
+}
+
+.oi .oi-bismillah,
+.oi .oi-initials {
+  color: var(--gold);
+  background: linear-gradient(168deg, #fff6d6 12%, #eccb80 42%, #d0a350 58%, #f8e3a6 84%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.oi .oi-bismillah {
+  position: relative;
+  padding: 0 calc(var(--w) * 0.03);
+  font-family: var(--arabic, serif);
+  font-size: calc(var(--w) * 0.088);
+  line-height: 1.9;
+  white-space: nowrap;
+}
+
+.oi-sweep {
+  position: absolute;
+  top: 41%;
+  left: 10%;
+  width: 80%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 50%, rgba(255, 251, 232, 0.95), rgba(255, 214, 122, 0.45) 35%, transparent 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.oi-words > p {
+  will-change: transform, opacity;
+}
+
+.oi-introduction {
+  width: 66%;
+  color: #ecdcb2;
+  font-size: calc(var(--w) * 0.05);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.oi .oi-initials {
+  margin-top: calc(var(--w) * 0.035);
+  padding: 0 0.1em;
+  font-size: calc(var(--w) * 0.22);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.oi-heading {
+  color: #f0dca6;
+  font-size: calc(var(--w) * 0.054);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.oi-divider {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--w) * 0.025);
+  margin: calc(var(--w) * 0.025) 0 !important;
+  color: var(--gold);
+  font-size: calc(var(--w) * 0.035);
+}
+
+.oi-divider i {
+  width: calc(var(--w) * 0.13);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.oi-divider i:last-child {
+  transform: scaleX(-1);
+}
+
+.oi-names {
+  color: #fff6dc;
+  font-size: calc(var(--w) * 0.082);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.oi-date {
+  width: 56%;
+  margin-top: calc(var(--w) * 0.015) !important;
+  color: #dfcb98;
+  font-size: calc(var(--w) * 0.043);
+  line-height: 1.3;
+}
+
+/* ---------- particles and button ---------- */
+
+.oi-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.oi-action {
+  position: absolute;
+  right: 0;
+  /* sits a fixed gap under the card; --screen follows the mobile address bar */
+  bottom: max(30px, env(safe-area-inset-bottom), calc((var(--screen) - var(--h)) / 2 - 50px));
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.oi-button {
+  position: relative;
+  min-width: 232px;
+  min-height: 52px;
+  padding: 0 30px;
+  overflow: hidden;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  outline-offset: 5px;
+  color: #f8e8bb;
+  background: linear-gradient(180deg, #0c5243, #06372d);
+  box-shadow: inset 0 0 0 3px #06372d, inset 0 0 0 4px rgba(212, 175, 98, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 26px rgba(212, 175, 98, 0.16);
+  cursor: pointer;
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  touch-action: manipulation;
+  transition: color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.oi-button::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 236, 180, 0.26), transparent);
+  content: "";
+  transform: translateX(-120%);
+  animation: oi-glint 5s ease-in-out 2.5s infinite;
+}
+
+.oi-button:hover:not(:disabled) {
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 3px #06372d, inset 0 0 0 4px rgba(212, 175, 98, 0.75), 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 38px rgba(212, 175, 98, 0.38);
+}
+
+.oi-button:disabled {
+  cursor: default;
+}
+
+/* ---------- scroll hint: text only, the guest does the scrolling ---------- */
+
+.oi-hint {
+  position: absolute;
+  right: 0;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 0;
+  color: #ecd49a;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-indent: 0.2em;
+  pointer-events: none;
+}
+
+.oi-hint-arrow {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-indent: 0;
+  animation: oi-nudge 2.2s ease-in-out infinite;
+}
+
+@keyframes oi-nudge {
+  0%, 100% { transform: translateY(-3px); opacity: 0.55; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+
+@keyframes oi-glint {
+  0% { transform: translateX(-120%); }
+  32%, 100% { transform: translateX(260%); }
+}
+
+/* Phones held sideways: put the button beside the card so the card stays large */
+@media (max-height: 480px) and (orientation: landscape) {
+  .oi {
+    --w: min(40vw, calc((var(--screen) - 36px) / 1.44));
+  }
+
+  .oi-scene {
+    inset: 0;
+  }
+
+  .oi-action {
+    right: 5vw;
+    bottom: calc(50% - 26px);
+    justify-content: flex-end;
+  }
+
+  .oi-button {
+    min-width: 0;
+    padding: 0 18px;
+    font-size: 11px;
+  }
+
+  .oi {
+    min-height: 0;
+  }
+
+  .oi-hint {
+    right: 1.5vw;
+    left: auto;
+    width: 96px;
+    font-size: 10px;
+    line-height: 1.6;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oi-button::after {
+    display: none;
+  }
+
+  .oi-hint-arrow {
+    animation: none;
+  }
+}
